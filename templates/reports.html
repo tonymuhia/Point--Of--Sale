@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sales Reports</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+</head>
+<body>
+<div class="container mt-5">
+    <h2 class="mb-4">Sales Reports</h2>
+    <p>Logged in as: <strong>{{ username }}</strong></p>
+
+    <form method="get" action="{{ url_for('reports') }}" class="mb-4 row">
+        <div class="col-md-3">
+            <label for="start_date">Start Date & Time:</label>
+            <input type="datetime-local" name="start_date" class="form-control" value="{{ request.args.get('start_date', '') }}">
+        </div>
+        <div class="col-md-3">
+            <label for="end_date">End Date & Time:</label>
+            <input type="datetime-local" name="end_date" class="form-control" value="{{ request.args.get('end_date', '') }}">
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <a href="{{ url_for('reports') }}" class="btn btn-secondary w-100">Reset</a>
+        </div>
+    </form>
+
+    <!-- Total Sales Report -->
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">Total Sales Summary</div>
+        <div class="card-body">
+            <p><strong>Total Revenue:</strong> KES {{ "%.2f"|format(total_revenue) }}</p>
+            <p><strong>Total Sales:</strong> {{ total_sales }}</p>
+            <a href="{{ url_for('reports', view='total', start_date=request.args.get('start_date'), end_date=request.args.get('end_date')) }}" class="btn btn-outline-primary">View Report</a>
+        </div>
+    </div>
+
+    <!-- Sales By Product -->
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">Sales by Product</div>
+        <div class="card-body">
+            <form method="get" action="{{ url_for('reports') }}" class="row">
+                <input type="hidden" name="view" value="product">
+                <div class="col-md-6">
+                    <input type="text" name="product_name" class="form-control" placeholder="Enter product name" value="{{ request.args.get('product_name', '') }}">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-info">View Report</button>
+                </div>
+            </form>
+            {% if product_sales %}
+                <table class="table table-bordered mt-3">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Product</th>
+                            <th>Total Quantity Sold</th>
+                            <th>Total Sales (KES)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in product_sales %}
+                        <tr>
+                            <td>{{ row.name }}</td>
+                            <td>{{ row.total_quantity }}</td>
+                            <td>KES {{ "%.2f"|format(row.total_sales) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% elif request.args.get('product_name') %}
+                <p class="text-muted mt-3">No sales found for product "{{ request.args.get('product_name') }}".</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Sales By User -->
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">Sales by User</div>
+        <div class="card-body">
+            <form method="get" action="{{ url_for('reports') }}" class="row">
+                <input type="hidden" name="view" value="user">
+                <div class="col-md-6">
+                    <input type="text" name="username" class="form-control" placeholder="Enter username" value="{{ request.args.get('username', '') }}">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-success">View Report</button>
+                </div>
+            </form>
+            {% if user_sales %}
+                <table class="table table-bordered mt-3">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>User</th>
+                            <th>Total Sales</th>
+                            <th>Total Revenue (KES)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in user_sales %}
+                        <tr>
+                            <td>{{ row.username }}</td>
+                            <td>{{ row.sale_count }}</td>
+                            <td>KES {{ "%.2f"|format(row.total_sales) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% elif request.args.get('username') %}
+                <p class="text-muted mt-3">No sales found for user "{{ request.args.get('username') }}".</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+</body>
+</html>
